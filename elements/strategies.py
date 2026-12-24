@@ -1,14 +1,18 @@
 """Decision rules and equilibrium concepts: the shared evaluation engine.
 
-Every function here takes a NormalFormGame and a player index, so the
-same code evaluates a 2x2 matrix game and an N-player game. Nothing in
-this module knows about any specific game.
+Every function here takes a NormalFormGame, so the same code evaluates a
+2x2 matrix game and an N-player game. Nothing in this module knows about
+any specific game.
+
+The decision rules (maximax, maximin, dominant) advise one player, so
+they also take a player index. The equilibrium functions look at all
+players at once, so they take only the game.
 """
 
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
-from elements.payoff import NormalFormGame
+from elements.payoff import NormalFormGame, Profile
 from utils.constants import EPSILON
 
 
@@ -137,3 +141,27 @@ def dominated_actions(game: NormalFormGame, i: int) -> list[DominanceResult]:
         elif WEAK in kinds:
             results.append(DominanceResult(action, WEAK))
     return results
+
+
+# ── Pure Nash equilibrium ───────────────────────────────────────────
+
+def is_pure_nash(game: NormalFormGame, profile: Profile) -> bool:
+    """True if no player can earn more by changing only their own action.
+
+    A switch that pays exactly the same does not break an equilibrium.
+    """
+    current = game.payoff(profile)
+    for i, player in enumerate(game.players):
+        opponents = game.opponents_of(i, profile)
+        best = max(game.payoff_for(i, action, opponents) for action in player.actions)
+        if best > current[i] + EPSILON:
+            return False
+    return True
+
+
+def pure_nash(game: NormalFormGame) -> list[Profile]:
+    """Every pure Nash equilibrium, found by checking all action profiles.
+
+    The list is empty when the game has none.
+    """
+    return [profile for profile in game.profiles() if is_pure_nash(game, profile)]
