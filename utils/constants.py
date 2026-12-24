@@ -49,7 +49,7 @@ PD_PAYOFFS = {
 # own favourite alone (1) beats ending up alone at the other's (0).
 # Two pure equilibria plus one mixed (5/7 and 2/7).
 BOS_NAME = "Battle of the Sexes"
-BOS_PLAYERS = ("Player 1 (prefers Concert)", "Player 2 (prefers Football)")
+BOS_PLAYERS = ("Player 1", "Player 2")
 BOS_ACTIONS = ("Concert", "Football")
 BOS_PAYOFFS = {
     ("Concert",  "Concert"):  (5, 3),
@@ -140,6 +140,18 @@ APP_TITLE = "GAME THEORY SHOWCASE"
 APP_SUBTITLE = "ITC Mini-Project"
 LINE_WIDTH = 60
 DECIMALS = 2
+
+# Tables of rounds and equilibria have one column per player for up to
+# this many players. Larger groups get one column per action instead,
+# showing how many players chose it.
+MAX_PLAYER_COLUMNS = 4
+
+# Explains each strategy in the simulation section.
+STRATEGY_NOTES = {
+    "Random": "every action is equally likely",
+    "Fixed": "each player repeats one action",
+    "Mixed": "each player uses the probabilities from section 3",
+}
 
 MENU_RUN_ALL = "7"
 MENU_SETTINGS = "8"
