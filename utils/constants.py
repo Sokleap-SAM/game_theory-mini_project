@@ -73,6 +73,11 @@ BOS_PAYOFFS = {
 # Stag alone 1. Hunting stag together pays most, but hare is the safer
 # choice. Mixed equilibrium: Stag with probability 4/7.
 STAG_NAME = "Stag Hunt"
+STAG_DESCRIPTION = (
+    "Two hunters each choose what to hunt without asking the other. A stag "
+    "is worth the most, but it takes both of them to catch it. A hare is "
+    "worth less, but each hunter can catch one alone."
+)
 STAG_PLAYERS = ("Hunter 1", "Hunter 2")
 STAG_ACTIONS = ("Stag", "Hare")
 STAG_PAYOFFS = {
