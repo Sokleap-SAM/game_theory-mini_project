@@ -16,6 +16,8 @@ MIN_ROUNDS = 10
 MAX_ROUNDS = 10_000
 
 DEFAULT_SEED = 42  # fixed seed so every run prints the same averages
+MIN_SEED = 0  # Python ignores the minus sign: seed -42 repeats seed 42
+MAX_SEED = 999_999
 
 # Tolerance for comparing floating-point payoffs (e.g. "is a > b?").
 EPSILON = 1e-9
