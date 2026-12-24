@@ -391,6 +391,9 @@ def compare_strategies(
 
     All three are mixed strategies: Random gives every action the same
     probability, and Fixed gives one action probability 1.
+
+    Each strategy gets its own seed. If they shared one, Random and Mixed
+    would draw nearly the same rounds when their probabilities are close.
     """
     line_up = {
         "Random": tuple({a: 1 / p.num_actions for a in p.actions} for p in game.players),
@@ -401,8 +404,8 @@ def compare_strategies(
         SimulationResult(
             label,
             strategies,
-            simulate(game, strategies, rounds, seed),
+            simulate(game, strategies, rounds, seed + k),
             expected_payoffs(game, strategies),
         )
-        for label, strategies in line_up.items()
+        for k, (label, strategies) in enumerate(line_up.items())
     ]
