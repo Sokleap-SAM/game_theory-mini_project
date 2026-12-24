@@ -70,3 +70,70 @@ def maximin(game: NormalFormGame, i: int) -> RuleResult:
     action guarantees at least `value` whatever the others do.
     """
     return _best_actions("Maximin", _score_actions(game, i, min))
+
+
+# ── Dominance ───────────────────────────────────────────────────────
+
+STRICT = "strict"
+WEAK = "weak"
+
+
+@dataclass(frozen=True)
+class DominanceResult:
+    """An action that dominates, or is dominated, and how strongly."""
+
+    action: str
+    kind: str                    # STRICT or WEAK
+
+
+def dominance(game: NormalFormGame, i: int, a: str, b: str) -> str | None:
+    """Say how player i's action `a` dominates their action `b`, if it does.
+
+    The two payoffs are compared against every combination of the other
+    players' actions:
+      STRICT -- a pays more every time
+      WEAK   -- a never pays less, and pays more at least once
+      None   -- a does not dominate b
+    """
+    gains = [
+        game.payoff_for(i, a, opponents) - game.payoff_for(i, b, opponents)
+        for opponents in game.opponent_profiles(i)
+    ]
+    if min(gains) > EPSILON:
+        return STRICT
+    if min(gains) >= -EPSILON and max(gains) > EPSILON:
+        return WEAK
+    return None
+
+
+def dominant(game: NormalFormGame, i: int) -> DominanceResult | None:
+    """Dominant strategy: the action that is best whatever the others do.
+
+    It must dominate every other action of player i, so there is at most
+    one. It counts as WEAK if any of those comparisons is only weak.
+    Returns None when player i has no dominant strategy.
+    """
+    actions = game.players[i].actions
+    for action in actions:
+        kinds = [dominance(game, i, action, other) for other in actions if other != action]
+        if None not in kinds:
+            return DominanceResult(action, WEAK if WEAK in kinds else STRICT)
+    return None
+
+
+def dominated_actions(game: NormalFormGame, i: int) -> list[DominanceResult]:
+    """Player i's actions that another of their actions dominates.
+
+    Something else always does at least as well, so the player never needs
+    these. A player can have dominated actions without having a dominant
+    one, because the remaining actions may not dominate each other.
+    """
+    actions = game.players[i].actions
+    results = []
+    for action in actions:
+        kinds = [dominance(game, i, other, action) for other in actions if other != action]
+        if STRICT in kinds:
+            results.append(DominanceResult(action, STRICT))
+        elif WEAK in kinds:
+            results.append(DominanceResult(action, WEAK))
+    return results
