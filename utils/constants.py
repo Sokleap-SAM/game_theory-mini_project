@@ -93,6 +93,11 @@ STAG_PAYOFFS = {
 # Mixed equilibrium: both play Heads with probability 3/8, and the
 # game's value is -1/8 for the Matcher (the Mismatcher has the edge).
 MP_NAME = "Matching Pennies"
+MP_DESCRIPTION = (
+    "Two players show one side of a coin at the same time. The Matcher "
+    "wins if the sides match, and the Mismatcher wins if they differ. "
+    "Whatever one player wins, the other loses."
+)
 MP_PLAYERS = ("Matcher", "Mismatcher")
 MP_ACTIONS = ("Heads", "Tails")
 MP_PAYOFFS = {
