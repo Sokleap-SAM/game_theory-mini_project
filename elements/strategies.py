@@ -1,4 +1,4 @@
-"""Decision rules and equilibrium concepts: the shared evaluation engine.
+"""Decision rules, equilibria and simulation: the shared evaluation engine.
 
 Every function here takes a NormalFormGame, so the same code evaluates a
 2x2 matrix game and an N-player game. Nothing in this module knows about
@@ -12,10 +12,11 @@ players at once, so they do not.
 from dataclasses import dataclass
 from itertools import product
 from math import comb, prod
+from random import Random
 from typing import Callable, Iterable
 
 from elements.payoff import NormalFormGame, Profile
-from utils.constants import EPSILON
+from utils.constants import DEFAULT_ROUNDS, DEFAULT_SEED, EPSILON
 
 
 @dataclass(frozen=True)
@@ -320,3 +321,74 @@ def mixed_strategy(game: NormalFormGame) -> MixedResult:
     return MixedResult(
         strategies, expected_payoffs(game, strategies), is_mixed_nash(game, strategies)
     )
+
+
+# ── Simulation ──────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class SimulationResult:
+    """What every player earned when all of them used one kind of strategy."""
+
+    label: str                               # "Random", "Fixed" or "Mixed"
+    strategies: tuple[MixedStrategy, ...]    # one per player, in player order
+    averages: tuple[float, ...]              # average payoffs in the simulation
+    expected: tuple[float, ...]              # average payoffs in theory
+
+
+def simulate(
+    game: NormalFormGame,
+    strategies: tuple[MixedStrategy, ...],
+    rounds: int = DEFAULT_ROUNDS,
+    seed: int = DEFAULT_SEED,
+) -> tuple[float, ...]:
+    """Play the game for many rounds and return each player's average payoff.
+
+    In every round, each player draws an action using the probabilities
+    in their strategy. The same seed always gives the same result.
+    """
+    if rounds < 1:
+        raise ValueError("rounds must be at least 1.")
+    rng = Random(seed)
+    plays = [rng.choices(list(s), weights=list(s.values()), k=rounds) for s in strategies]
+    totals = [0.0] * game.num_players
+    for profile in zip(*plays):
+        for i, payoff in enumerate(game.payoff(profile)):
+            totals[i] += payoff
+    return tuple(total / rounds for total in totals)
+
+
+def fixed_profile(game: NormalFormGame) -> Profile:
+    """The pure action each player repeats in the "Fixed" simulation.
+
+    This is the pure equilibrium with the highest total payoff (the first
+    one if several tie). If the game has no pure equilibrium, each player
+    repeats their maximin action instead.
+    """
+    equilibria = pure_nash(game)
+    if equilibria:
+        return max(equilibria, key=lambda profile: sum(game.payoff(profile)))
+    return tuple(maximin(game, i).actions[0] for i in range(game.num_players))
+
+
+def compare_strategies(
+    game: NormalFormGame, rounds: int = DEFAULT_ROUNDS, seed: int = DEFAULT_SEED
+) -> list[SimulationResult]:
+    """Simulate the game with every player random, then fixed, then mixed.
+
+    All three are mixed strategies: Random gives every action the same
+    probability, and Fixed gives one action probability 1.
+    """
+    line_up = {
+        "Random": tuple({a: 1 / p.num_actions for a in p.actions} for p in game.players),
+        "Fixed": tuple({action: 1.0} for action in fixed_profile(game)),
+        "Mixed": mixed_strategy(game).strategies,
+    }
+    return [
+        SimulationResult(
+            label,
+            strategies,
+            simulate(game, strategies, rounds, seed),
+            expected_payoffs(game, strategies),
+        )
+        for label, strategies in line_up.items()
+    ]
