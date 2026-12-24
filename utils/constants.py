@@ -119,6 +119,11 @@ MP_PAYOFFS = {
 # High is strictly dominant for every N from 2 to 12, yet everyone
 # choosing Low pays more (N = 4: 18 each vs 15 each).
 TOC_NAME = "Tragedy of the Commons"
+TOC_DESCRIPTION = (
+    "Several herders share one pasture, and each decides how many goats to "
+    "graze there. Every extra goat helps its owner, but leaves less grass "
+    "for everyone's goats."
+)
 TOC_PLAYER_LABEL = "Herder"
 TOC_DEFAULT_PLAYERS = 4
 TOC_MIN_PLAYERS = 2
