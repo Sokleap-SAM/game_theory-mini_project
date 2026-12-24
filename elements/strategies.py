@@ -326,13 +326,28 @@ def mixed_strategy(game: NormalFormGame) -> MixedResult:
 # ── Simulation ──────────────────────────────────────────────────────
 
 @dataclass(frozen=True)
+class RoundResult:
+    """One round of a simulation: what everyone played and earned."""
+
+    number: int                              # 1 for the first round
+    profile: Profile                         # the action each player drew
+    payoffs: tuple[float, ...]               # what each player earned
+
+
+@dataclass(frozen=True)
 class SimulationResult:
-    """What every player earned when all of them used one kind of strategy."""
+    """Repeated rounds in which all players used one kind of strategy."""
 
     label: str                               # "Random", "Fixed" or "Mixed"
     strategies: tuple[MixedStrategy, ...]    # one per player, in player order
-    averages: tuple[float, ...]              # average payoffs in the simulation
+    rounds: list[RoundResult]                # every round, in order
     expected: tuple[float, ...]              # average payoffs in theory
+
+    @property
+    def averages(self) -> tuple[float, ...]:
+        """The average payoff each player earned over all the rounds."""
+        per_player = zip(*(r.payoffs for r in self.rounds))
+        return tuple(sum(payoffs) / len(self.rounds) for payoffs in per_player)
 
 
 def simulate(
@@ -340,21 +355,20 @@ def simulate(
     strategies: tuple[MixedStrategy, ...],
     rounds: int = DEFAULT_ROUNDS,
     seed: int = DEFAULT_SEED,
-) -> tuple[float, ...]:
-    """Play the game for many rounds and return each player's average payoff.
+) -> list[RoundResult]:
+    """Play the game for many rounds and return what happened in each one.
 
     In every round, each player draws an action using the probabilities
-    in their strategy. The same seed always gives the same result.
+    in their strategy. The same seed always gives the same rounds.
     """
     if rounds < 1:
         raise ValueError("rounds must be at least 1.")
     rng = Random(seed)
     plays = [rng.choices(list(s), weights=list(s.values()), k=rounds) for s in strategies]
-    totals = [0.0] * game.num_players
-    for profile in zip(*plays):
-        for i, payoff in enumerate(game.payoff(profile)):
-            totals[i] += payoff
-    return tuple(total / rounds for total in totals)
+    return [
+        RoundResult(number, profile, game.payoff(profile))
+        for number, profile in enumerate(zip(*plays), start=1)
+    ]
 
 
 def fixed_profile(game: NormalFormGame) -> Profile:
