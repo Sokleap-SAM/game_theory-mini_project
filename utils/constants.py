@@ -54,6 +54,11 @@ PD_PAYOFFS = {
 # own favourite alone (1) beats ending up alone at the other's (0).
 # Two pure equilibria plus one mixed (5/7 and 2/7).
 BOS_NAME = "Battle of the Sexes"
+BOS_DESCRIPTION = (
+    "Two partners want to spend the evening together, but each chooses "
+    "where to go without asking the other. Player 1 prefers the Concert "
+    "and Player 2 prefers Football."
+)
 BOS_PLAYERS = ("Player 1", "Player 2")
 BOS_ACTIONS = ("Concert", "Football")
 BOS_PAYOFFS = {
