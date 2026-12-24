@@ -1,10 +1,12 @@
-"""Small helpers that turn numbers into text for the report."""
+"""Small helpers: number formatting for the report, input checks for the menu."""
 
 from fractions import Fraction
 from typing import Iterable
 
 from utils.constants import DECIMALS, EPSILON
 
+
+# ── Number formatting ───────────────────────────────────────────────
 
 def format_average(value: float) -> str:
     """Always show DECIMALS decimals: 5 -> "5.00"."""
@@ -47,3 +49,33 @@ def format_probability(value: float) -> str:
     percent = f"{100 * value:.1f}".rstrip("0").rstrip(".") + "%"
     fraction = _simple_fraction(value)
     return f"{fraction} ({percent})" if fraction else percent
+
+
+# ── User input ──────────────────────────────────────────────────────
+
+def ask_choice(prompt: str, options: Iterable[str]) -> str:
+    """Keep asking until the user types one of the options."""
+    options = list(options)
+    while True:
+        choice = input(prompt).strip()
+        if choice in options:
+            return choice
+        print(f"Please choose one of: {', '.join(options)}.")
+
+
+def ask_int(prompt: str, minimum: int, maximum: int, default: int) -> int:
+    """Keep asking until the user types a whole number in the range.
+
+    Pressing Enter without typing anything gives the default.
+    """
+    while True:
+        text = input(f"{prompt} ({minimum}-{maximum}) [{default}]: ").strip()
+        if not text:
+            return default
+        try:
+            number = int(text)
+        except ValueError:
+            number = None
+        if number is not None and minimum <= number <= maximum:
+            return number
+        print(f"Please enter a whole number from {minimum} to {maximum}.")
