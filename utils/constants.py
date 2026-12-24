@@ -138,6 +138,11 @@ TOC_CAPACITY_BASE = 1
 # the tied projects, so a voter's payoff is their average utility over
 # the tied projects.
 VOTE_NAME = "Voting"
+VOTE_DESCRIPTION = (
+    "A town votes on which project to build, and the one with the most "
+    "votes wins. Voters rank the projects differently, so a vote for a "
+    "second choice can sometimes pay more than a vote for a favourite."
+)
 VOTE_PLAYER_LABEL = "Voter"
 VOTE_DEFAULT_PLAYERS = 3
 VOTE_MIN_PLAYERS = 2
