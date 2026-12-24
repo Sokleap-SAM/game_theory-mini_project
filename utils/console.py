@@ -5,6 +5,7 @@ crash Python on Windows when the report is saved with `--all > output.txt`.
 """
 
 from collections import Counter
+from textwrap import fill
 from typing import Iterable, Sequence
 
 from elements.payoff import NormalFormGame, Profile
@@ -51,9 +52,10 @@ def print_menu(rounds: int, seed: int) -> None:
     print(f"\nSimulation settings: {rounds} rounds, seed {seed}")
 
 
-def print_title(title: str) -> None:
-    """The heading of one game's report."""
+def print_title(title: str, description: str) -> None:
+    """The heading of one game's report, and what the game is about."""
     print("\n" + f" {title.upper()} ".center(LINE_WIDTH, "="))
+    print(fill(description, LINE_WIDTH))
 
 
 def print_section(number: int, title: str) -> None:
@@ -225,3 +227,12 @@ def print_simulation(game: NormalFormGame, rounds: int, seed: int) -> None:
 
     print("\nAverage payoffs compared (theory in brackets)")
     print_table(["Player", *(result.label for result in results)], comparison)
+
+
+def print_matrix_game(game: NormalFormGame, description: str, rounds: int, seed: int) -> None:
+    """The full report of a 2-player game."""
+    print_title(game.name, description)
+    print_payoff_matrix(game)
+    print_decision_rules(game)
+    print_equilibria(game)
+    print_simulation(game, rounds, seed)

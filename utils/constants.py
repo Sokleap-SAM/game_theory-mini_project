@@ -34,6 +34,11 @@ EPSILON = 1e-9
 # Defect is strictly dominant, yet (Defect, Defect) is worse for both
 # than (Cooperate, Cooperate).
 PD_NAME = "Prisoner's Dilemma"
+PD_DESCRIPTION = (
+    "Two prisoners are questioned separately. Each can cooperate with the "
+    "other by staying silent, or defect by confessing. Payoffs are scores, "
+    "not years in prison, so higher is better."
+)
 PD_PLAYERS = ("Prisoner 1", "Prisoner 2")
 PD_ACTIONS = ("Cooperate", "Defect")
 PD_PAYOFFS = {
